@@ -13,7 +13,7 @@
   --ink:#2C3E50; --ink-soft:#566573; --bg:#FAFBFC; --card:#FFFFFF;
   --line:#E8ECEF; --beige:#D4B896; --rust:#B85450; --taupe:#6F5A48;
   --grey:#B0BEC5; --peri:#9BB5FF;
-  --added:#2E8B57; --changed:#5A62E6; --deprecated:#C27C0E; --removed:#B85450;
+  --added:#237A4B; --changed:#5A62E6; --deprecated:#9C6208; --removed:#B85450;
   --fixed:#7A5AB5; --known:#566573;
   --shadow:0 1px 2px rgba(44,62,80,.05),0 8px 24px rgba(44,62,80,.06);
   --radius:14px;
@@ -123,7 +123,7 @@ footer{padding:34px 0 60px;text-align:center;color:var(--ink-soft);font-size:.9r
    having ACTUAL DATES on this shit"). Date = first git commit that contains the release's title. */
 .filed{display:inline-block;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.78rem;
   border:1px solid var(--line);border-radius:999px;padding:1px 9px;margin-left:10px;opacity:.85}
-.jump a .chip-date{opacity:.6;margin-left:6px;font-size:.75rem}
+.jump a .chip-date{color:var(--ink-soft);margin-left:6px;font-size:.75rem} /* was opacity:.6 = 3.4:1; ink-soft = 5.8:1 (site_qa, 2026-11-28) */
 .jump-tally{width:100%;font-size:.82rem;opacity:.8;margin:0}
 .jump.short li.old{display:none}   /* the collapse menu's own collapse; no animation, on purpose */
 .jump-more{font:inherit;font-size:.82rem;background:none;border:1px dashed var(--line);color:var(--muted, inherit);
