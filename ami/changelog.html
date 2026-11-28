@@ -119,6 +119,10 @@ footer{padding:34px 0 60px;text-align:center;color:var(--ink-soft);font-size:.9r
   border:1px solid var(--line);border-radius:8px;padding:3px 9px;background:var(--bg)}
 .jump a:hover{border-color:var(--primary);color:var(--primary)}
 .jump a .mono{font-weight:700;margin-right:5px}
+.jump.short li.old{display:none}   /* the collapse menu's own collapse; no animation, on purpose */
+.jump-more{font:inherit;font-size:.82rem;background:none;border:1px dashed var(--line);color:var(--muted, inherit);
+  border-radius:999px;padding:4px 12px;margin-top:10px;cursor:pointer}
+.jump-more:hover{color:var(--primary);border-color:var(--primary)}
 .release{scroll-margin-top:72px} /* so a jump doesn't land under the sticky bar */
 .rel-head.folder{cursor:pointer;border-radius:8px}
 .rel-head.folder:focus-visible{outline:2px solid var(--primary);outline-offset:4px}
@@ -901,6 +905,9 @@ try{var s=localStorage.getItem('ami-theme');if(s==='light'||s==='dark')document.
     const releases = [...document.querySelectorAll(".releases > .release")];
     if (!releases.length) return;
     const OPEN_AT_START = 3;   // newest three stay open; the archaeology folds
+    // 🗂️🗂️ the collapse menu needed its own collapse (Ren, 2026-11-28 08:34: "we're gonna need to be able
+    // to collapse our collapse menu at this point and the page STARTED IN SEPTEMBER. HUMANS. DO BETTER.")
+    const JUMP_SHOWN = 6;      // newest six chips show; the rest wait behind "show all"
 
     const jumpList = document.createElement("ol");
     releases.forEach((rel, i) => {
@@ -933,6 +940,7 @@ try{var s=localStorage.getItem('ami-theme');if(s==='light'||s==='dark')document.
       li.innerHTML = '<a href="#' + rel.id + '"><span class="mono"></span><span></span></a>';
       li.querySelector(".mono").textContent = ver;
       li.lastChild.lastChild.textContent = title;
+      if (i >= JUMP_SHOWN) li.className = "old";   // the archaeology hides behind a button
       jumpList.appendChild(li);
     });
 
@@ -949,6 +957,23 @@ try{var s=localStorage.getItem('ami-theme');if(s==='light'||s==='dark')document.
       ' and counting)</strong><button type="button" data-all="open">Open all</button>' +
       '<button type="button" data-all="fold">Fold all</button></div>';
     jump.appendChild(jumpList);
+    const hidden = Math.max(0, releases.length - JUMP_SHOWN);
+    if (hidden) {
+      jump.classList.add("short");
+      const more = document.createElement("button");
+      more.type = "button";
+      more.className = "jump-more";
+      const paintMore = () => {
+        const short = jump.classList.contains("short");
+        more.setAttribute("aria-expanded", String(!short));
+        more.textContent = short
+          ? "▸ show " + hidden + " older goalpost relocations (the menu needed a menu)"
+          : "▴ fold the fold menu";
+      };
+      more.addEventListener("click", () => { jump.classList.toggle("short"); paintMore(); });
+      paintMore();
+      jump.appendChild(more);
+    }
     jump.addEventListener("click", e => {
       const b = e.target.closest("button[data-all]");
       if (b) setAll(b.dataset.all === "fold");
