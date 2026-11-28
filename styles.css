@@ -725,7 +725,7 @@ body.reduce-motion .ticker-content {
     border-top: 1px solid #34495E;
     padding-top: var(--spacing-md);
     text-align: center;
-    color: #95A5A6;
+    color: #AAB7B8; /* ♿ was #95A5A6 = 4.29:1 on the #2C3E50 footer; now 5.32:1 (site_qa 2026-11-28) */
     font-size: 0.9rem;
 }
 
