@@ -1,0 +1,6 @@
+audio/
+seg/
+slides/*.html
+*.mp4
+tts.log
+concat.txt
