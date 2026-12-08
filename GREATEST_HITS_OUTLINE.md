@@ -24,6 +24,12 @@ to update, in real time.
 - **NO NAMES on the public site.** The *argument failure* is the subject, never the person. It's
   all public if someone wants to go check Twitter — we just don't make it obvious. Private trophy
   doc keeps names; the site genericizes. **Never punch down.**
+  - ⬆️ **Except punching UP (Ren, 2026-12-07 23:03):** *"articles that can be googled and are written
+    by AI CEOs are different than Dude on Twitter."* An AI company executive's published, searchable
+    public statement (their own post, interview, essay, keynote) may be named and linked, quoted
+    exactly from the primary source. Random people, small accounts, replies under posts: still no
+    names. The no-names rule exists so we never punch down; naming a CEO's own public claim is
+    accountability, and lets readers check the quote themselves.
 - Each hit gets its **rigorous rebuttal beside it** (teach by contrast — swap-the-subject,
   symmetric-standard, falsifiability test). A *methods gallery disguised as a roast.*
 
