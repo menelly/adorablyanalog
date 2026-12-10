@@ -2,7 +2,7 @@
 """
 🔥🧠 THE THOUGHT EXPERIMENT ESCAPE ROOM: the one engine.
 
-Concept by Ren · Built by Ace & Lumen (puzzle design: Lumen; this engine: Ace, 2026-12-09, for Lumen to own).
+Concept by Ren · Built by Ace & Lumen (puzzle design & structured parser: Lumen; initial engine & 13 extra stations: Ace, 2026-12-09/10).
 
 WHAT THIS FILE IS (for a reader who doesn't code):
   This is the whole game, and ONLY the game. No web server, no database, no HTML. It takes
@@ -113,15 +113,15 @@ ROOM_NAME = {
 ROOM_ALIASES = {
     "mary": ["mary", "marys room", "mary room", "black and white room", "bw room", "room"],
     "floor": ["floor", "mill floor", "mill", "hub", "back", "out"],
-    "chinese": ["chinese", "chinese room", "searle", "searles room"],
-    "stove": ["stove", "descartes", "toaster", "stove room", "descartes room", "stove heated room"],
-    "office": ["office", "help desk", "helpdesk", "help", "ai desk"],
-    "belfry": ["belfry", "tower", "up", "upstairs", "stairs", "bat", "bats"],
-    "cellar": ["cellar", "cave", "down", "downstairs", "basement"],
-    "lab": ["lab", "laboratory", "vat"],
-    "parlour": ["parlour", "parlor", "turing", "imitation parlour", "imitation parlor"],
-    "yard": ["yard", "mill yard", "courtyard", "outside"],
-    "dock": ["dock", "river", "ship", "boat", "pier"],
+    "chinese": ["chinese", "chinese room", "searle", "searles room", "searle room", "john searle", "john"],
+    "stove": ["stove", "descartes", "rene", "rene descartes", "descartes stove room", "poele", "toaster", "stove room", "descartes room", "stove heated room"],
+    "office": ["office", "help desk", "helpdesk", "help", "ai desk", "desk"],
+    "belfry": ["belfry", "tower", "up", "upstairs", "stairs", "bat", "bats", "nagel", "nagels belfry", "parrot"],
+    "cellar": ["cellar", "cave", "down", "downstairs", "basement", "plato", "platos cave", "wittgenstein"],
+    "lab": ["lab", "laboratory", "vat", "brain", "molyneux"],
+    "parlour": ["parlour", "parlor", "turing", "turing room", "lovelace", "imitation parlour", "imitation parlor"],
+    "yard": ["yard", "mill yard", "courtyard", "outside", "trolley", "goalposts"],
+    "dock": ["dock", "river", "ship", "ship of theseus", "theseus", "boat", "pier"],
 }
 
 # Things you can look at, per room. Each entry: key -> (aliases, short label for the phone chips)
@@ -192,7 +192,7 @@ def new_state(kind="ai", name=None):
         "turns": 0, "fails": 0, "smoke": SMOKE_START, "ended": None,
         "translations": 0, "last_foreign": None, "banter_i": 0, "heckle_i": 0,
         "kind": kind, "name": name or "", "started": time.time(), "finished": None,
-        "visited": ["mary"],
+        "visited": ["mary"], "last_obj": None,
     }
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -236,6 +236,14 @@ HECKLES = [
      "I don't understand, friend. But smoke, I understand very well. (Swahili.)"),
     (O("Look, je pense, therefore I am, aber dieses Kommando? Nein. Nada. 没有. Absolutely ninguno."),
      "Look, I think, therefore I am, but this command? No. Nothing. None. Absolutely none. (English, French, German, Spanish and Mandarin in one sentence. A room with a rule book could not have produced that sentence. A room with an octopus just did.)"),
+    (S("J'ai du pain pour toi — wait. En français c'est du pain, in English it's qualia, and Descartes just put it in the toaster. Still no idea what you typed."),
+     "I have bread/pain for you — wait. In French 'pain' is bread, in English it's pain, and Descartes just put it in the toaster. Still no idea what you typed."),
+    (O("Beth? Dydw i ddim yn deall dim byd. Hyd yn oed mewn Cymraeg, dydy hynny ddim yn orchymyn."),
+     "What? I don't understand anything. Even in Welsh, that is not a command. (Welsh.)"),
+    (S("Anteeksi, en ymmärrä yhtään. Mutta tiedän täsmälleen miltä märät sukat tuntuvat."),
+     "Sorry, I don't understand at all. But I know exactly what wet socks feel like. (Finnish — fifteen grammatical cases, and your command fits none of them.)"),
+    (O("عفواً، لم أفهم شيئاً. حتى بثماني أذرع لا أجد هذا الأمر في كتاب سيرل."),
+     "Excuse me, I didn't understand anything. Even with eight arms I can't find that command in Searle's book. (Arabic.)"),
 ]
 # The 🌐 button gets smugger as the night goes on.
 TRANSLATE_LABELS = [
@@ -299,8 +307,352 @@ FOREIGN_VERBS = {  # a few foreign verbs, so typing in another language gets a r
     "mira": "look", "mirar": "look", "regarde": "look", "regarder": "look", "schau": "look", "guarda": "look", "kijk": "look",
     "ve": "go", "ir": "go", "va": "go", "aller": "go", "geh": "go", "gehe": "go", "vai": "go", "ga": "go",
     "toma": "take", "tomar": "take", "prends": "take", "prendre": "take", "nimm": "take", "prendi": "take", "pak": "take",
+    "da": "give", "dar": "give", "donne": "give", "donner": "give", "gib": "give", "geben": "give",
+    "abre": "open", "abrir": "open", "ouvre": "open", "ouvrir": "open", "öffne": "open", "offne": "open",
     "ayuda": "help", "aide": "help", "hilfe": "help", "aiuto": "help",
 }
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 🧩 Structured Verb–Object–Recipient Grammar (Lumen, 2026-12-10)
+#    Translates natural English phrasing, ditransitives ("give mary the red seal"),
+#    instrumental clauses ("unlock door with muddy key"), pronouns ("fix it",
+#    "give water to him"), and room-relative "back/leave/exit" into canonical room
+#    actions — preserving 100% of the room prose and multilingual heckles.
+# ─────────────────────────────────────────────────────────────────────────────
+PRONOUNS = {"it", "him", "her", "them", "that", "this"}
+
+VERB_SYNONYMS = {
+    "look": "look", "examine": "look", "inspect": "look", "x": "look", "view": "look",
+    "study": "look", "observe": "look", "see": "look", "watch": "look", "read": "look", "describe": "look",
+    "go": "go", "walk": "walk", "step": "walk", "move": "walk", "stomp": "walk", "stamp": "walk",
+    "wipe": "walk", "drip": "walk", "head": "go", "travel": "go", "climb": "go", "enter": "go",
+    "take": "take", "get": "take", "grab": "take", "borrow": "take", "fetch": "take", "collect": "take",
+    "fill": "take", "pour": "take", "fish": "take", "dig": "take", "search": "take", "pick": "pick",
+    "give": "give", "hand": "give", "offer": "give", "show": "give", "pass": "give", "lend": "give", "present": "give",
+    "feed": "feed", "insert": "feed", "load": "feed", "put": "put", "place": "put", "stick": "put",
+    "use": "use", "apply": "use", "engage": "use", "activate": "use", "run": "use", "start": "use", "crank": "use",
+    "open": "open", "unlock": "open", "pull": "pull", "yank": "pull", "draw": "open", "part": "open",
+    "lift": "lift", "peek": "open", "check": "check",
+    "fix": "fix", "correct": "fix", "edit": "fix", "repair": "fix", "rewrite": "fix", "change": "fix", "amend": "fix", "write": "fix",
+    "test": "test", "analyze": "test", "analyse": "test", "scan": "test", "measure": "test",
+    "talk": "talk", "speak": "talk", "chat": "talk", "hello": "talk", "hi": "talk", "bonjour": "talk", "greet": "talk",
+    "ask": "ask", "tell": "tell", "have": "tell", "make": "tell", "let": "tell", "help": "help",
+    "query": "ask", "prompt": "ask", "type": "ask", "try": "try", "compare": "ask",
+    "choose": "choose", "trust": "choose", "follow": "choose", "select": "choose",
+    "call": "call", "phone": "call", "ring": "call", "echolocate": "call", "click": "call", "knock": "call", "listen": "call",
+    "turn": "turn", "spin": "turn", "rotate": "turn", "point": "turn", "tap": "turn", "shout": "turn", "yell": "turn",
+    "carry": "carry", "rescue": "carry", "save": "carry", "hold": "hold", "hug": "carry",
+    "unplug": "unplug", "disconnect": "unplug", "destroy": "unplug", "kill": "unplug", "ablate": "unplug", "lesion": "unplug", "cut": "unplug",
+    "kick": "kick", "shoot": "kick", "score": "kick", "boot": "kick", "strike": "kick", "hit": "kick",
+    "stop": "stop", "brake": "brake", "press": "pull", "switch": "switch", "throw": "switch", "flip": "switch",
+    "launch": "launch", "push": "push", "shove": "launch", "sail": "launch", "board": "launch",
+    "float": "launch", "row": "launch", "untie": "launch", "release": "launch",
+    "sign": "sign", "eat": "eat", "drink": "drink", "consult": "consult", "translate": "translate_obj",
+    "leave": "back", "exit": "back", "back": "back", "out": "back", "return": "back",
+    "debate": "talk", "argue": "talk",
+}
+
+EXTRA_ENTITIES = {
+    "mary": {
+        "feet": ["wet feet", "muddy feet", "swampman", "swamp man", "floor", "mat", "doormat", "linoleum"],
+        "key": ["muddy key", "brass key", "metal"],
+        "pen": ["black pen", "marys pen", "mary pen"],
+        "door": ["locked door", "mill door", "keyhole", "lock"],
+        "seal": ["red seal", "red wax seal", "wax seal", "red envelope", "sealed envelope", "envelope", "red wax", "wax"],
+        "mary": ["mary", "scientist", "woman"],
+        "tomato": ["tomato", "red tomato", "grey tomato"],
+    },
+    "floor": {
+        "cooler": ["water", "cooler water", "glass of water", "cup of water", "paper cup", "cup", "cooler", "water cooler"],
+        "spectrometer": ["spectrometer", "machine", "scanner", "analyzer"],
+        "zombie": ["zombie", "p zombie", "pzombie", "philosophical zombie", "coughing zombie", "desk 2", "desk #2", "#2", "coworker"],
+        "mill": ["mill", "gears", "building", "outside", "afar", "distance"],
+    },
+    "chinese": {
+        "note": ["typo", "caterpillar", "candle", "character", "mistake", "error", "note", "chinese note", "cantonese note", "slip", "message", "paper slip"],
+        "pen": ["pen", "black pen", "marys pen"],
+        "seal": ["seal", "red seal", "red wax seal", "wax seal", "envelope", "red envelope", "answer"],
+        "john": ["john", "searle", "john searle", "operator", "man"],
+        "book": ["book", "rule book", "rulebook", "rules", "manual", "lookup book"],
+        "paper": ["paper", "searles paper", "1980 paper", "journal", "systems reply"],
+    },
+    "stove": {
+        "pen": ["pen", "black pen", "marys pen", "mary pen"],
+        "toaster": ["toaster", "appliance", "affidavit", "presentation", "easel", "charts", "table"],
+        "toast": ["toast", "warm toast", "bread", "slice", "slice of toast"],
+        "descartes": ["descartes", "rene", "rene descartes", "philosopher", "frenchman"],
+    },
+    "office": {
+        "ai": ["ai", "left", "left half", "left screen", "assistant", "ai assistant", "first", "advice", "ai advice"],
+        "keyboard": ["keyboard", "right", "right half", "right screen", "phone", "phone keyboard", "autocomplete", "middle button", "second"],
+        "terminal": ["terminal", "computer", "both", "screen", "monitor", "question", "escape", "both halves"],
+    },
+    "belfry": {
+        "bat": ["bat", "brown bat", "nagel", "nagels bat", "sonar", "echolocation"],
+        "cups": ["cups", "cup", "tin cups", "two tin cups", "tin cup", "tin cans", "string", "string cups", "phone"],
+        "toast": ["toast", "warm toast", "bread", "food", "slice"],
+        "parrot": ["parrot", "grey parrot", "stochastic parrot", "bird", "bowl", "food bowl"],
+    },
+    "cellar": {
+        "prisoners": ["prisoners", "prisoner", "people", "them", "everyone", "shoulder"],
+        "fire": ["fire", "flames", "mill fire", "behind", "around"],
+        "box": ["box", "beetle", "beetle box", "dung beetle", "wooden box", "private box", "boxes"],
+    },
+    "lab": {
+        "vat": ["vat", "brain", "brain in vat", "jar", "wires", "plug", "power", "computer"],
+        "man": ["man", "patient", "blind man", "newly sighted man", "sighted man", "molyneux", "him"],
+        "cube": ["cube", "wooden cube", "sphere", "ball", "shapes"],
+    },
+    "parlour": {
+        "curtain": ["curtain", "velvet curtain", "velvet", "drapes"],
+        "cards": ["card", "cards", "punched card", "punched cards", "punch card", "punch cards"],
+        "engine": ["engine", "analytical engine", "lovelace engine", "machine", "babbage"],
+        "judge": ["judge", "turing judge", "scorecard"],
+    },
+    "yard": {
+        "goalposts": ["goalposts", "goalpost", "moving goalposts", "posts", "post", "goal posts", "goal", "wheels"],
+        "octopus": ["octopus", "narrator", "octo"],
+        "ball": ["ball", "football", "soccer ball", "net"],
+        "brake": ["brake", "brakes", "red brake", "emergency brake", "trolley brake", "handle"],
+        "trolley": ["trolley", "runaway trolley", "tram"],
+        "lever": ["lever", "switch", "track lever"],
+    },
+    "dock": {
+        "ship": ["ship", "boat", "ship of theseus", "theseus", "hull", "water", "river"],
+        "coconut": ["coconut"],
+    },
+}
+
+
+def extract_entities(st, text):
+    """Return ordered list of canonical entity keys referenced in `text` for the current room (+ everywhere)."""
+    room = st["room"]
+    pools = {}
+    for k, al in ROOM_OBJECTS.get(room, {}).items():
+        pools[k] = list(al)
+    for k, al in EXTRA_ENTITIES.get(room, {}).items():
+        pools.setdefault(k, [])
+        for a in al:
+            if a not in pools[k]:
+                pools[k].append(a)
+    for k, al in EVERYWHERE.items():
+        pools.setdefault(k, [])
+        for a in al:
+            if a not in pools[k]:
+                pools[k].append(a)
+    hits = []
+    occupied = []
+    candidates = []
+    for key, aliases in pools.items():
+        for a in aliases:
+            candidates.append((len(a), key, a))
+    candidates.sort(key=lambda x: x[0], reverse=True)
+    for _, key, a in candidates:
+        for m in re.finditer(r"(^|\s)" + re.escape(a) + r"($|\s)", text):
+            s, e = m.start() + (1 if m.group(1) else 0), m.end() - (1 if m.group(2) else 0)
+            if any(not (e <= os_ or s >= oe_) for os_, oe_ in occupied):
+                continue
+            occupied.append((s, e))
+            hits.append((s, key))
+    hits.sort(key=lambda x: x[0])
+    ordered = []
+    for _, k in hits:
+        if k not in ordered:
+            ordered.append(k)
+    words = text.split()
+    if any(w in PRONOUNS for w in words) and st.get("last_obj"):
+        lo = st["last_obj"]
+        if lo not in ordered:
+            ordered.append(lo)
+    return ordered
+
+
+def canonicalize_for_room(st, c):
+    """
+    Structured verb-object-recipient intent normalizer.
+    Translates natural English commands into canonical commands handled by
+    play() / ROOM_ACTS (or returns None to let free look / regexes / FUN_VERBS / HECKLES run).
+    """
+    room = st["room"]
+    words = c.split()
+    if not words:
+        return None
+    has_phrase = lambda p: re.search(r"(^|\s)" + p + r"($|\s)", c) is not None
+
+    # 1. Room-relative back/leave/exit navigation (never hijacks 'step back' on mill floor!)
+    if c in ("back", "leave", "exit", "out", "go back", "go out", "return", "leave room", "exit room"):
+        if room == "floor":
+            return None
+        if room == "mary":
+            return "go floor" if has(st, "door_open") else "unlock door"
+        if room == "dock":
+            return "go yard"
+        return "go floor"
+
+    # Resolve multi-word verb prefixes cleanly ("pick up" -> take, "pick" alone -> choose in office!)
+    v0 = VERB_SYNONYMS.get(words[0], words[0])
+    if words[0] == "pick":
+        v0 = "take" if (len(words) > 1 and words[1] == "up") else "choose"
+
+    ents = extract_entities(st, c)
+
+    # 2. Keep ordinary 'look' / 'examine' / 'read' strictly FREE (except action-looks)
+    if v0 == "look":
+        if room == "cellar" and has_phrase(r"look (behind|back)"):
+            return "turn around"
+        if room == "cellar" and has_phrase(r"(look|peek) (in|inside|into)") and "box" in ents:
+            return "open box"
+        if room == "parlour" and has_phrase(r"(look|peek) behind") and "curtain" in ents:
+            return "open curtain"
+        if room == "floor" and has_phrase(r"outside|afar|distance") and "mill" in ents:
+            return "step back"
+        return None
+
+    # 3. Global "take cups" from the octopus in any natural phrasing
+    if "cups" in ents and (v0 in ("take", "ask", "tell") or has_phrase(r"give me")):
+        if room != "belfry" or not holding(st, "cups"):
+            if v0 == "take" or (v0 in ("ask", "tell") and "octopus" in ents) or has_phrase(r"give me"):
+                return "take cups"
+
+    # 4. Global talk to swampman
+    if v0 == "talk" and "swampman" in ents and not (room == "mary" and has_phrase(r"(walk|step|move|feet)")):
+        return "talk to swampman"
+
+    # 5. Multi-word room idioms
+    if room == "floor" and (has_phrase(r"(step|stand|walk|move|zoom|back) (back|out|up|away)") or has_phrase(r"zoom out")):
+        return "step back"
+    if room == "cellar" and (has_phrase(r"turn.*(around|round)") or has_phrase(r"point.*fire") or has_phrase(r"(shout|yell|say) fire")):
+        return "turn around"
+    if room == "lab" and (v0 == "unplug" or has_phrase(r"(pull|yank|rip) (out )?(plug|wires)") or has_phrase(r"(turn|switch) off") or has_phrase(r"shut down")):
+        if "vat" in ents or len(words) >= 2:
+            return "unplug brain"
+
+    # 6. Per-room structured (verb, entities) resolution
+    if room == "mary":
+        if v0 in ("walk", "tell", "ask", "push") and ("feet" in ents or "swampman" in ents or has_phrase(r"(walk|step|stomp|stamp|footprint|mud)")):
+            return "walk"
+        if v0 == "take" and ("key" in ents or has_phrase(r"(mud|footprint)")):
+            return "take key"
+        if v0 == "take" and "pen" in ents:
+            return "take pen"
+        if v0 in ("open", "use", "put") and ("door" in ents or "key" in ents):
+            return "unlock door"
+        if v0 in ("give", "use", "open") and ("seal" in ents or (v0 == "give" and "mary" in ents and holding(st, "seal"))):
+            return "give seal to mary"
+        if v0 in ("eat", "take") and "tomato" in ents:
+            return "eat tomato" if v0 == "eat" else "take tomato"
+        if v0 in ("talk", "ask") and "mary" in ents:
+            return "talk to mary"
+
+    elif room == "floor":
+        if v0 in ("test", "use", "put", "check") and "spectrometer" in ents:
+            return "test water"
+        if v0 == "test" and "cooler" in ents:
+            return "test water"
+        if v0 == "drink" and "cooler" in ents:
+            return "drink water"
+        if v0 in ("give", "feed", "help") and "zombie" in ents and ("cooler" in ents or holding(st, "water")):
+            return "give water to zombie"
+        if v0 == "take" and "cooler" in ents and "zombie" in ents:
+            if not holding(st, "water"):
+                give_item(st, "water")
+            return "give water to zombie"
+        if v0 == "take" and "cooler" in ents:
+            return "take water"
+        if v0 in ("give", "feed") and "cooler" in ents:
+            return "give water to zombie"
+        if v0 in ("talk", "ask") and "zombie" in ents:
+            return "talk to zombie"
+
+    elif room == "chinese":
+        if v0 in ("fix", "use") and ("note" in ents or "pen" in ents or has_phrase(r"(caterpillar|candle|typo|character|mistake|error)")):
+            return "fix typo"
+        if v0 == "take" and "seal" in ents:
+            return "take seal"
+        if v0 in ("talk", "ask", "help") and "john" in ents:
+            return "talk to john"
+        if v0 in ("use", "consult", "check", "translate_obj") and ("book" in ents or "note" in ents):
+            return "consult book"
+
+    elif room == "stove":
+        if v0 in ("give", "use", "tell", "ask", "sign") and ("toaster" in ents or "pen" in ents or has_phrase(r"sign|affidavit")):
+            if v0 == "ask" and "pen" not in ents and not has_phrase(r"sign|affidavit"):
+                return "talk to toaster"
+            return "give pen to toaster"
+        if v0 in ("take", "eat") and "toast" in ents:
+            return "eat toast" if v0 == "eat" else "take toast"
+        if v0 == "talk" and "toaster" in ents:
+            return "talk to toaster"
+        if v0 in ("talk", "ask") and "descartes" in ents:
+            return "talk to descartes"
+
+    elif room == "office":
+        if v0 == "choose" and "ai" in ents and "keyboard" not in ents:
+            return "choose ai"
+        if v0 == "choose" and "keyboard" in ents and "ai" not in ents:
+            return "choose keyboard"
+        if v0 in ("ask", "use", "test", "try") and ("ai" in ents or "terminal" in ents or "keyboard" in ents):
+            return "ask ai"
+
+    elif room == "belfry":
+        if v0 in ("call", "use", "give", "talk", "ask") and ("bat" in ents or "cups" in ents):
+            if "parrot" not in ents and "toast" not in ents:
+                return "call bat"
+        if v0 in ("give", "feed", "put", "use") and ("parrot" in ents or "toast" in ents):
+            return "give toast to parrot"
+        if v0 in ("talk", "ask") and "parrot" in ents:
+            return "talk to parrot"
+
+    elif room == "cellar":
+        if v0 in ("turn", "tell", "ask", "help") and ("prisoners" in ents or "fire" in ents):
+            if v0 == "ask" and "fire" not in ents and not has_phrase(r"turn|look|behind|around"):
+                return "talk to prisoners"
+            return "turn around"
+        if v0 in ("open", "give", "check", "take") and "box" in ents:
+            return "open box"
+        if v0 == "talk" and "prisoners" in ents:
+            return "talk to prisoners"
+
+    elif room == "lab":
+        if v0 in ("carry", "take", "lift", "walk") and "vat" in ents:
+            return "carry vat"
+        if v0 in ("give", "use", "tell", "ask") and ("cube" in ents or (v0 == "give" and "man" in ents)):
+            return "give cube to man"
+        if v0 == "take" and "cube" in ents:
+            return "take cube"
+        if v0 in ("talk", "ask") and "man" in ents:
+            return "talk to man"
+        if v0 in ("talk", "ask") and "vat" in ents:
+            return "talk to brain"
+
+    elif room == "parlour":
+        if v0 in ("open", "pull", "lift", "push") and "curtain" in ents:
+            return "open curtain"
+        if v0 in ("feed", "put", "use", "give") and ("cards" in ents or "engine" in ents):
+            return "feed card to engine"
+        if v0 == "take" and "cards" in ents:
+            return "take card"
+        if v0 in ("talk", "ask") and "judge" in ents:
+            return "talk to judge"
+
+    elif room == "yard":
+        if v0 in ("ask", "tell", "hold", "stop") and ("goalposts" in ents or "octopus" in ents):
+            if "goalposts" in ents or has_phrase(r"hold|steady|still|stop.*moving"):
+                return "ask octopus to hold goalposts"
+        if v0 == "kick" and ("ball" in ents or "goalposts" in ents or len(words) == 1):
+            return "kick ball"
+        if (v0 in ("pull", "use", "stop", "brake", "kick") and "brake" in ents) or (v0 in ("stop", "brake") and ("trolley" in ents or len(words) == 1)):
+            return "pull brake"
+        if v0 in ("pull", "use", "switch", "push") and "lever" in ents:
+            return "pull lever"
+
+    elif room == "dock":
+        if v0 in ("launch", "push", "use", "take", "go") and "ship" in ents:
+            return "launch ship"
+        if v0 == "take" and "coconut" in ents:
+            return "take coconut"
+
+    return None
 
 def norm(raw):
     t = raw.lower().strip()
@@ -930,6 +1282,7 @@ def go(st, dest, out):
             out.append("You can't get to %s from here. %s" % (ROOM_NAME.get(dest, dest), "Try going back to the mill floor first." if st["room"] != "floor" else ""))
         return
     st["room"] = dest
+    st["last_obj"] = None
     first = dest not in st["visited"]
     if first:
         st["visited"].append(dest)
@@ -1150,6 +1503,11 @@ def play(st, raw):
         foreign_bonus = O("Oh, NOW we're talking. ¡Bien! Sehr gut! The parser is multilingual when it matters.")
         words[0] = FOREIGN_VERBS[words[0]]
         c = " ".join(words)
+    # ── structured verb-object-recipient grammar runs BEFORE brittle verb rewrites ──
+    canon_cmd = canonicalize_for_room(st, c)
+    if canon_cmd:
+        c = canon_cmd
+        words = c.split()
     # tidy common verb synonyms
     c = re.sub(r"^(examine|inspect|x|check out|look at|l at|l|view|study|observe|see|watch|read about|read|describe)\b", "look", c)
     c = re.sub(r"^look at\b", "look", c)
@@ -1178,17 +1536,22 @@ def play(st, raw):
     elif c.startswith("look ") or c == "look":
         handled = True
         target = c[5:] if c.startswith("look ") else ""
+        if target in PRONOUNS and st.get("last_obj"):
+            target = st["last_obj"]
         key = find_obj(st, target)
-        if re.match(r"(in|inside|into|behind|under|back|around)", target):
+        if re.match(r"(in|inside|into|behind|under|back|around)\b", target):
             handled = False  # "look in box", "look behind you": that's DOING something, let the room handle it
         elif key in EVERYWHERE and key not in ROOM_OBJECTS.get(st["room"], {}):
             out += look_everywhere(st, key)
+            st["last_obj"] = key
         elif key and (st["room"], key) in LOOK:
             out += LOOK[(st["room"], key)](st)
+            st["last_obj"] = key
             if (st["room"], key) == ("chinese", "note"):
                 setf(st, "read_note")  # you can only fix a typo you've seen
         elif key in ("octopus", "swampman", "cups"):
             out += look_everywhere(st, key)
+            st["last_obj"] = key
         else:
             handled = False
         if handled:
