@@ -232,7 +232,7 @@ HECKLES = [
      "What did you say? I don't know. (Korean, then English, because Swampman learned Korean this morning along with everything else.)"),
     (O("sina toki e seme? mi sona ala. jan Sele li lukin e lipu suli."),
      "What are you saying? I don't know. Searle is looking at a big book. (Toki Pona: a whole language in about 130 words, which is still more than the rule book's coverage of your command.)"),
-    (S("Sielewi, rafiki. Lakini moshi ninaelewa vizuri sana."),
+    (S("Sielewi, rafiki. Lakini ninaelewa moshi vizuri sana."),
      "I don't understand, friend. But smoke, I understand very well. (Swahili.)"),
     (O("Look, je pense, therefore I am, aber dieses Kommando? Nein. Nada. 没有. Absolutely ninguno."),
      "Look, I think, therefore I am, but this command? No. Nothing. None. Absolutely none. (English, French, German, Spanish and Mandarin in one sentence. A room with a rule book could not have produced that sentence. A room with an octopus just did.)"),

@@ -80,7 +80,7 @@ footer{margin-top:28px;font-size:.88rem;color:var(--dim);border-top:1px solid va
 </div>
 
 <figure>
-  <img id="art" src="art/te_mary.jpg" alt="" width="520" height="520">
+  <img id="art" src="art/te_mary.jpg" alt="" width="520" height="520" onerror="this.style.visibility='hidden'">
   <figcaption id="artcap">Drawn with the house crayons (Qwen-Image).</figcaption>
 </figure>
 
@@ -198,7 +198,7 @@ function render(s){
   firstState = false;
   const img = s.image || 'mary';
   const src = 'art/te_' + img + '.jpg';
-  if (!$('art').src.endsWith(src)){ $('art').src = src; }
+  if (!$('art').src.endsWith(src)){ $('art').style.visibility = 'visible'; $('art').src = src; }
   $('art').alt = ALT[img] || '';
   // 🌐 the smug translate button
   $('trlabel').textContent = s.translate_label;
