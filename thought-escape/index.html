@@ -151,7 +151,7 @@ const ALT = { // 🖼️ alt text for each station's drawing
   chinese:'A cramped room stuffed with a huge rule book; a man flipping pages; a note with Chinese characters sliding under the door.',
   stove:'A cosy room with a tiled stove; a long-haired 17th-century philosopher glaring at a chrome toaster presenting charts on an easel.',
   office:'A help desk with a split screen: a thoughtful answer on one side, a giant phone keyboard on the other; philosophers in wigs crowding round.',
-  belfry:'Mill rafters: a bat holding a tin-can telephone, a grey parrot eating toast, an octopus pouting in the corner.',
+  belfry:'Watercolor of a wooden belfry: an African Grey parrot gripping a slice of golden buttered toast mid-bite in one foot, beside a small brown bat hanging upside down with one tin can pressed to its ear and the other dangling on a string.',
   cellar:'A cave-like cellar: people facing a wall of shadows, a fire behind them, one person turning around in surprise.',
   lab:'A lab: a brain in a jar of fluid being carried by a mud creature; a man holding a cube and a ball.',
   parlour:'A Victorian parlour: a velvet curtain over two terminals, a judge with a scorecard, a brass analytical engine printing sheet music.',
@@ -200,6 +200,9 @@ function render(s){
   const src = 'art/te_' + img + '.jpg';
   if (!$('art').src.endsWith(src)){ $('art').style.visibility = 'visible'; $('art').src = src; }
   $('art').alt = ALT[img] || '';
+  $('artcap').textContent = img === 'belfry'
+    ? 'The Belfry — art by Qwen-Image-2.1, prompted by Ace.'
+    : 'Drawn with the house crayons (Qwen-Image-2.1).';
   // 🌐 the smug translate button
   $('trlabel').textContent = s.translate_label;
   $('trbtn').title = s.translate_label;
