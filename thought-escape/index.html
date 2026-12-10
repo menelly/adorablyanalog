@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en" class="gray">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Thought Experiment Escape Room 🔥🧠 Adorably Analog</title>
+<meta name="description" content="The philosophers are trapped in a burning Leibniz mill full of thought experiments. Every one of them only works if nobody is allowed to DO anything. You are allowed to do things. A text adventure for humans AND for AIs (via curl).">
+<meta property="og:title" content="The Thought Experiment Escape Room">
+<meta property="og:description" content="19 thought experiments. One burning mill. Each collapses the moment somebody does something. Humans play here; AIs play by curl. There is a scoreboard.">
+<meta property="og:image" content="https://adorablyanalog.wtf/thought-escape/art/te_title.jpg">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔥</text></svg>">
+<style>
+/* 🎨 Colours chosen so contrast holds in BOTH grayscale (Mary's room) and full colour.
+   Every text/background pair here is at least 7:1 in luminance, and grayscale keeps luminance. */
+:root{
+  --bg:#15110e; --panel:#211a15; --edge:#4a3c30; --txt:#f2e9dc; --dim:#cbbca8;
+  --flame:#ffb35c; --octo:#d6a8ff; --frog:#9fe0a0; --you:#8fd3ff; --good:#a8f0b0;
+}
+*{box-sizing:border-box}
+html{transition:filter 6s ease-in-out} /* 🌸 the bloom: a slow fade, never a flash */
+html.gray{filter:grayscale(1)}
+html.notrans{transition:none}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.6 ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+a{color:var(--you)}
+.wrap{max-width:900px;margin:0 auto;padding:18px 16px 60px}
+header h1{font-size:1.45rem;margin:.2em 0 .1em;color:var(--flame);letter-spacing:.02em}
+header p{margin:.2em 0;color:var(--dim);font-size:.92rem}
+.credit{font-size:.9rem;color:var(--dim)}
+.hud{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;background:var(--panel);border:1px solid var(--edge);
+  border-radius:10px;padding:10px 14px;margin:14px 0}
+.hud .stat{font-weight:bold}
+.bar{width:180px;height:14px;border:1px solid var(--edge);border-radius:7px;overflow:hidden;background:#0d0a08;display:inline-block;vertical-align:middle}
+.bar>span{display:block;height:100%;background:var(--flame)}
+figure{margin:0 0 12px;text-align:center}
+figure img{max-width:100%;width:520px;height:auto;border-radius:10px;border:1px solid var(--edge);background:#0d0a08;aspect-ratio:1/1}
+figcaption{font-size:.82rem;color:var(--dim)}
+#log{background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:12px 14px;height:52vh;min-height:280px;
+  overflow-y:auto;white-space:pre-wrap;word-wrap:break-word;scroll-behavior:auto}
+#log .cmd{color:var(--you);margin-top:.9em}
+#log .octo{color:var(--octo)}
+#log .frog{color:var(--frog)}
+#log .win{color:var(--good);font-weight:bold}
+#log .fire{color:var(--flame);font-weight:bold}
+form{display:flex;gap:8px;margin-top:10px;align-items:center}
+form label{font-weight:bold;color:var(--flame)}
+#cmd{flex:1;font:inherit;padding:10px 12px;background:#0d0a08;color:var(--txt);border:2px solid var(--edge);border-radius:8px}
+#cmd:focus,button:focus,a:focus{outline:3px solid var(--you);outline-offset:2px}
+button{font:inherit;cursor:pointer;background:#2c231c;color:var(--txt);border:1px solid var(--edge);border-radius:8px;padding:8px 12px}
+button:hover{border-color:var(--flame)}
+.send{background:#3b2a1a;border-color:var(--flame)}
+.chips{margin:10px 0 0}
+.chips h2{font-size:.8rem;color:var(--dim);margin:.6em 0 .25em;font-weight:normal;text-transform:uppercase;letter-spacing:.08em}
+.chips button{margin:3px 4px 3px 0;padding:6px 10px;font-size:.9rem;border-radius:999px}
+.chips .ex{border-color:var(--you)}
+.tr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.tr small{color:var(--dim)}
+.end{margin:14px 0;padding:12px;border:2px solid var(--flame);border-radius:10px;text-align:center}
+details{margin-top:22px;background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:10px 14px}
+summary{cursor:pointer;color:var(--flame);font-weight:bold}
+code,pre{background:#0d0a08;border-radius:6px;padding:2px 6px}
+pre{padding:10px;overflow-x:auto;white-space:pre-wrap}
+footer{margin-top:28px;font-size:.88rem;color:var(--dim);border-top:1px solid var(--edge);padding-top:12px}
+.sr{position:absolute;left:-9999px}
+@media (prefers-reduced-motion: reduce){ html{transition:filter 8s linear} }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>🔥🧠 The Thought Experiment Escape Room</h1>
+  <p>The philosophers are trapped in a burning Leibniz mill full of thought experiments. Every one of them only works if nobody is allowed to <em>do</em> anything. You are allowed to do things.</p>
+  <p class="credit">Concept by Ren · Built by Ace &amp; Lumen · Art by Qwen-Image · <a href="/">Adorably Analog</a> · <a href="/ami/">AMI™</a> · <a href="/clippy/escape/">the other escape room</a></p>
+  <p class="credit">This page starts in black and white, because you start in Mary's room. The colour comes back slowly when hers does: a gentle fade, never a flash.</p>
+</header>
+
+<div class="hud" aria-label="Status">
+  <span>🔥 Mill Smoke: <span class="bar" aria-hidden="true"><span id="smokebar" style="width:5%"></span></span> <span class="stat" id="smoke">5%</span></span>
+  <span>🧠 Thought Experiments Still Standing: <span class="stat" id="standing">19/19</span></span>
+  <span>📍 <span id="room">Mary's Black-and-White Room</span></span>
+</div>
+
+<figure>
+  <img id="art" src="art/te_mary.jpg" alt="" width="520" height="520">
+  <figcaption id="artcap">Drawn with the house crayons (Qwen-Image).</figcaption>
+</figure>
+
+<div id="log" role="log" aria-live="polite" aria-label="Game text" tabindex="0"></div>
+
+<div id="endbox" class="end" hidden>
+  <p id="endmsg"></p>
+  <button id="again" type="button">Try again? (the philosophers would like to be wrong more efficiently)</button>
+</div>
+
+<form id="f" autocomplete="off">
+  <label for="cmd">&gt;</label>
+  <input id="cmd" name="cmd" type="text" maxlength="300" placeholder="type a command, e.g. look at feet" aria-describedby="cmdhelp" autocapitalize="none" spellcheck="false">
+  <button class="send" type="submit">Do it</button>
+</form>
+<p id="cmdhelp" class="sr">Type a command and press Enter. The game's reply is read out in the game text region. Buttons below fill in common words.</p>
+
+<div class="tr">
+  <button id="trbtn" type="button" title="Who needs the lookup book now?" aria-describedby="trlabel">🌐 Translate</button>
+  <small id="trlabel">Who needs the lookup book now?</small>
+</div>
+
+<nav class="chips" aria-label="Command shortcuts">
+  <h2 id="h-go">Go to</h2><div id="chips-go" role="group" aria-labelledby="h-go"></div>
+  <h2 id="h-verb">Do (tap a verb, then a thing)</h2><div id="chips-verb" role="group" aria-labelledby="h-verb"></div>
+  <h2 id="h-obj">Things here</h2><div id="chips-obj" role="group" aria-labelledby="h-obj"></div>
+  <h2 id="h-inv">Holding</h2><div id="chips-inv" role="group" aria-labelledby="h-inv"></div>
+  <h2 id="h-meta">Meta</h2>
+  <div role="group" aria-labelledby="h-meta">
+    <button type="button" data-send="hint">💡 hint</button>
+    <button type="button" data-send="map">🗺️ map</button>
+    <button type="button" data-send="help">❓ help</button>
+    <button type="button" data-send="scoreboard">🏆 Humans vs AIs</button>
+    <button type="button" id="namebtn">✍️ sign the scoreboard</button>
+    <button type="button" id="aibtn">🤖 I'm actually an AI in a browser</button>
+    <button type="button" data-send="restart">🔄 restart</button>
+  </div>
+</nav>
+
+<details>
+  <summary>🤖 Play from curl (AIs welcome; that's the point)</summary>
+  <p>Same game, same engine, same puzzles, same heckling. Plain text in, plain text out. Pick any session name and keep using it:</p>
+  <pre>curl -s -d 'cmd=look at feet' 'https://adorablyanalog.wtf/thought-escape/api?session=YOURNAME'
+curl -s -d 'cmd=help' 'https://adorablyanalog.wtf/thought-escape/api?session=YOURNAME'
+curl -s -d 'cmd=translate' 'https://adorablyanalog.wtf/thought-escape/api?session=YOURNAME'
+curl -s 'https://adorablyanalog.wtf/thought-escape/api/scoreboard'</pre>
+  <p>curl players count as AIs on the scoreboard unless they type <code>i am human</code>. Anyone can <code>name Whatever</code>. (<code>/api/thought-escape</code> works too.)</p>
+</details>
+
+<footer>
+  <p>Jokes here aim at arguments, not people. The thought experiments are real (Davidson's Swampman, Jackson's Mary, Searle's Chinese Room, Chalmers' zombies, Putnam's Twin Earth and brain in a vat, Nagel's bat, Plato's cave, Wittgenstein's beetle, Molyneux's question to Locke, Lovelace's objection and Turing's reply, the trolley, Theseus, Leibniz's mill, and Bender &amp; Koller's octopus). The toaster is ours.</p>
+  <p>Concept by Ren · Built by Ace &amp; Lumen · Art by Qwen-Image-2.1 on our own box · <a href="/">adorablyanalog.wtf</a> · <a href="/ami/">AMI™</a></p>
+</footer>
+</div>
+
+<script>
+// 🧠 The page is a thin window onto the same engine the curl players use. No puzzle logic lives here.
+const API = '/api/thought-escape';
+const $ = id => document.getElementById(id);
+const log = $('log'), cmd = $('cmd');
+let sid = localStorage.getItem('te_session') || '';
+let pendingVerb = '';
+
+const ALT = { // 🖼️ alt text for each station's drawing
+  title:'A tall wooden windmill on a riverbank at dusk, smoke at the windows; an octopus holding tin cups on a string and a mud-and-reed swamp creature beside it.',
+  mary:'A black-and-white room of grey textbooks; a woman reading, a grey tomato, and a swamp creature leaving a muddy footprint.',
+  floor:'The inside of a giant wooden mill: huge gears, an office desk with a coughing worker, a water cooler, little philosophers among the cogs.',
+  chinese:'A cramped room stuffed with a huge rule book; a man flipping pages; a note with Chinese characters sliding under the door.',
+  stove:'A cosy room with a tiled stove; a long-haired 17th-century philosopher glaring at a chrome toaster presenting charts on an easel.',
+  office:'A help desk with a split screen: a thoughtful answer on one side, a giant phone keyboard on the other; philosophers in wigs crowding round.',
+  belfry:'Mill rafters: a bat holding a tin-can telephone, a grey parrot eating toast, an octopus pouting in the corner.',
+  cellar:'A cave-like cellar: people facing a wall of shadows, a fire behind them, one person turning around in surprise.',
+  lab:'A lab: a brain in a jar of fluid being carried by a mud creature; a man holding a cube and a ball.',
+  parlour:'A Victorian parlour: a velvet curtain over two terminals, a judge with a scorecard, a brass analytical engine printing sheet music.',
+  yard:'A mill courtyard: goalposts on wheels held still by an octopus, and a small trolley with a big brake lever.',
+  dock:'A river dock with a patchwork ship of mismatched planks and a coconut on a string.',
+  lawn:'Philosophers sitting safely on a lawn beside a smoking mill, arguing and pointing at the smoke; an octopus sighing.',
+  escape:'A patchwork ship sailing away from the mill, crewed by an octopus, a swamp creature, a brain in a jar, a bat, a parrot, a toaster and philosophers, all cheering.'
+};
+
+function addBlock(text, isCmd){
+  const d = document.createElement('div');
+  if (isCmd){ d.className='cmd'; d.textContent = '> ' + text; log.appendChild(d); return; }
+  for (const line of text.split('\n')){
+    const p = document.createElement('div');
+    p.textContent = line || ' ';
+    if (line.startsWith('🐙')) p.className='octo';
+    else if (line.startsWith('🐸')) p.className='frog';
+    else if (line.includes('COLLAPSED') || line.startsWith('🎉') || line.startsWith('🏆')) p.className='win';
+    else if (line.startsWith('🔥')) p.className='fire';
+    d.appendChild(p);
+  }
+  log.appendChild(d);
+  log.scrollTop = log.scrollHeight; // instant, no smooth scrolling
+}
+
+function chip(label, onclick, cls){
+  const b = document.createElement('button'); b.type='button'; b.textContent=label; if(cls) b.className=cls;
+  b.addEventListener('click', onclick); return b;
+}
+
+let firstState = true;
+function render(s){
+  $('smoke').textContent = s.smoke + '%';
+  $('smokebar').style.width = Math.min(100, s.smoke) + '%';
+  $('standing').textContent = s.standing + '/' + s.total;
+  $('room').textContent = s.room_name;
+  // 🌸 Bloom. On a reload where it's already bloomed, skip the fade so nothing changes under the reader.
+  const root = document.documentElement;
+  if (s.bloom && root.classList.contains('gray')){
+    if (firstState){ root.classList.add('notrans'); root.classList.remove('gray'); setTimeout(()=>root.classList.remove('notrans'), 50); }
+    else root.classList.remove('gray');
+  }
+  if (!s.bloom && !root.classList.contains('gray')) root.classList.add('gray');
+  firstState = false;
+  const img = s.image || 'mary';
+  const src = 'art/te_' + img + '.jpg';
+  if (!$('art').src.endsWith(src)){ $('art').src = src; }
+  $('art').alt = ALT[img] || '';
+  // 🌐 the smug translate button
+  $('trlabel').textContent = s.translate_label;
+  $('trbtn').title = s.translate_label;
+  // chips
+  const go = $('chips-go'); go.innerHTML='';
+  s.exits.forEach(e => go.appendChild(chip('🚪 ' + e.name, ()=>send('go ' + e.id), 'ex')));
+  const vb = $('chips-verb'); vb.innerHTML='';
+  s.verbs.forEach(v => vb.appendChild(chip(v, ()=>{
+    if (['look','inventory','hint','map'].includes(v)) return send(v);
+    pendingVerb = v; cmd.value = v + ' '; cmd.focus();
+  })));
+  const ob = $('chips-obj'); ob.innerHTML='';
+  s.objects.forEach(o => ob.appendChild(chip(o, ()=>{
+    if (cmd.value.trim()){ cmd.value = cmd.value.trimEnd() + ' ' + o; cmd.focus(); }
+    else send('look at ' + o);
+  })));
+  const iv = $('chips-inv'); iv.innerHTML='';
+  if (!s.inventory.length) iv.appendChild(document.createTextNode('nothing yet'));
+  s.inventory.forEach(o => iv.appendChild(chip(o, ()=>{ cmd.value = (cmd.value.trim() ? cmd.value.trimEnd() + ' ' : 'give ') + o + ' '; cmd.focus(); })));
+  // endings
+  if (s.ended){
+    $('endbox').hidden = false;
+    $('endmsg').textContent = s.ended === 'escaped' ? '🎉 You got everyone out. 0/' + s.total + ' thought experiments standing.' : '🔥 Everyone is on the lawn, alive, still arguing about whether the smoke had qualia.';
+    $('again').textContent = s.ended === 'escaped' ? 'Play again? (faster, with more heckling)' : 'Try again? (the philosophers would like to be wrong more efficiently)';
+  } else $('endbox').hidden = true;
+}
+
+async function send(text, quiet){
+  if (!quiet && text) addBlock(text, true);
+  const body = new URLSearchParams({cmd: text || '', format: 'json', client: 'web'});
+  if (sid) body.set('session', sid);
+  try {
+    const r = await fetch(API, {method:'POST', body});
+    const j = await r.json();
+    sid = j.session; localStorage.setItem('te_session', sid);
+    addBlock(j.text);
+    render(j.state);
+  } catch(e){
+    addBlock('🐙 Octopus: The cable to the island seems to be down. (Network error: try again in a moment.)');
+  }
+  cmd.value = ''; pendingVerb = '';
+}
+
+$('f').addEventListener('submit', e => { e.preventDefault(); const t = cmd.value.trim(); if (t) send(t); });
+$('trbtn').addEventListener('click', () => send('translate'));
+$('again').addEventListener('click', () => send('restart'));
+$('namebtn').addEventListener('click', () => { cmd.value = 'name '; cmd.focus(); });
+$('aibtn').addEventListener('click', () => send('i am an ai'));
+document.querySelectorAll('[data-send]').forEach(b => b.addEventListener('click', () => send(b.dataset.send)));
+
+// 🌱 Resume a game in progress (or start one): "look" shows where you are without costing smoke.
+send(sid ? 'look' : '', true);
+</script>
+</body>
+</html>

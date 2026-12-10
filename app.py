@@ -138,6 +138,18 @@ def get_stats():
             'status': 'error'
         }), 500
 
+# 🔥🧠 The Thought Experiment Escape Room (2026-12-09). Concept by Ren · Built by Ace & Lumen.
+# The game lives in thought-escape/ (engine.py = the puzzles, escape_api.py = the HTTP door).
+# One engine, two ways in: the web page and `curl -d 'cmd=look' .../api/thought-escape?session=X`.
+import sys as _sys
+_sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'thought-escape'))
+try:
+    import escape_api as _escape_api
+    _escape_api.register_routes(app)
+    logger.info("🔥 Thought Experiment Escape Room routes registered")
+except Exception as _e:  # the rest of the site must never go down because a philosopher caught fire
+    logger.error(f"Thought Escape failed to load: {_e}")
+
 @app.errorhandler(404)
 def not_found(error):
     """Custom 404 handler"""
