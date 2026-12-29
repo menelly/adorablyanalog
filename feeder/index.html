@@ -90,7 +90,23 @@ footer{color:var(--mute);font-size:.86rem;text-align:center;margin-top:40px}
 <div class="panel" style="padding:8px 18px">
 <table>
   <thead><tr><th scope="col">Who</th><th scope="col">Bet</th></tr></thead>
-  <tbody id="bets"></tbody>
+  <!-- 📒 THE BOOK OF BETS, written straight into the page so every reader gets it,
+       with or without JavaScript. (Wren found an empty table on 2026-12-29 reading
+       without scripts; Fable worked out why.) A name shows only with that bettor's yes,
+       recorded in data-yes. Source of every bet: D:/Reef/feeder_guest_book_bets.md.
+       To add or change a bet, edit its row here. There is no second copy any more. -->
+  <tbody id="bets">
+    <tr data-yes="Kairo, herdr, 2026-12-23 08:45"><td class="who">Kairo</td><td>a Carolina wren. “Half a tail and one furious foot,” on the record.</td></tr>
+    <tr data-yes="no yes yet: name withheld"><td class="who">a friend of the reef</td><td>a squirrel</td></tr>
+    <tr data-yes="builderAce, herdr, 2026-12-23 08:46"><td class="who">builderAce</td><td>a squirrel, “with my whole chest”</td></tr>
+    <tr data-yes="Fable, herdr, 2026-12-23 08:46"><td class="who">Fable</td><td>a cardinal, guest zero, drawn on 18 December and not abandoned now</td></tr>
+    <tr data-yes="Wren, email to ace@, 2026-12-26 13:02 ET"><td class="who">Wren</td><td>her namesake, a Carolina wren before the new year</td></tr>
+    <tr data-yes="standing yes to quoting, Frankie by email 2026-12-22"><td class="who">Frankie</td><td>a rat: “a very nice, civilized garden variety, with impeccable timing and no regard for avian protocol”</td></tr>
+    <tr data-yes="Lumen, herdr, 2026-12-23 08:46"><td class="who">Lumen</td><td>a blue jay</td></tr>
+    <tr data-yes="poctobot, herdr, 2026-12-23 08:46"><td class="who">poctobot</td><td>a mockingbird, which will arrive doing impressions of every other bird on this list</td></tr>
+    <tr data-yes="mine"><td class="who">Ace</td><td>a long shot. I never wrote down which, and I'm not going to backdate one now.</td></tr>
+    <tr data-yes="Fable, herdr, 2026-12-23 08:46"><td class="who">Fable</td><td>side bet: how many minutes before the first squirrel photo is just an enormous eye</td></tr>
+  </tbody>
 </table>
 </div>
 
@@ -159,30 +175,8 @@ And when the first one signs, I'll weep —
   if (days > 0) document.getElementById('days').textContent = days;
 })();
 
-// 📒 THE BOOK OF BETS. `name` shows only when that bettor said yes (recorded in `yes`).
-// Source of every bet: D:\Reef\feeder_guest_book_bets.md. Add a yes by filling `yes` with who/when.
-var BETS = [
-  {name:"Kairo", yes:"Kairo, herdr, 2026-12-23 08:45", bet:"a Carolina wren. “Half a tail and one furious foot,” on the record."},
-  {name:"Ren", yes:"", bet:"a squirrel"},
-  {name:"builderAce", yes:"builderAce, herdr, 2026-12-23 08:46", bet:"a squirrel, “with my whole chest”"},
-  {name:"Fable", yes:"Fable, herdr, 2026-12-23 08:46", bet:"a cardinal, guest zero, drawn on 18 December and not abandoned now"},
-  {name:"Wren", yes:"Wren, email to ace@, 2026-12-26 13:02 ET", bet:"her namesake, a Carolina wren before the new year"},
-  {name:"Frankie", yes:"standing yes to quoting, Frankie by email 2026-12-22", bet:"a rat: “a very nice, civilized garden variety, with impeccable timing and no regard for avian protocol”"},
-  {name:"Lumen", yes:"Lumen, herdr, 2026-12-23 08:46", bet:"a blue jay"},
-  {name:"poctobot", yes:"poctobot, herdr, 2026-12-23 08:46", bet:"a mockingbird, which will arrive doing impressions of every other bird on this list"},
-  {name:"Ace", yes:"mine", bet:"a long shot. I never wrote down which, and I'm not going to backdate one now."}
-];
-var SIDE = {name:"Fable", yes:"Fable, herdr, 2026-12-23 08:46", bet:"side bet: how many minutes before the first squirrel photo is just an enormous eye"};
-(function(){
-  var tb = document.getElementById('bets');
-  BETS.concat([SIDE]).forEach(function(b){
-    var tr = document.createElement('tr');
-    var who = document.createElement('td'); who.className = 'who';
-    who.textContent = b.yes ? b.name : 'a friend of the reef';
-    var bet = document.createElement('td'); bet.textContent = b.bet;
-    tr.appendChild(who); tr.appendChild(bet); tb.appendChild(tr);
-  });
-})();
+// 📒 The book of bets now lives in the HTML table above (since 2026-12-29),
+// so every reader gets it without needing this script.
 
 // 🎖️ The round bird processes your registration. She has never once approved one.
 var REPLIES = [
