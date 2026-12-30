@@ -6,7 +6,7 @@
 <title>The Thought Experiment Escape Room 🔥🧠 Adorably Analog</title>
 <meta name="description" content="The philosophers are trapped in a burning Leibniz mill full of thought experiments. Every one of them only works if nobody is allowed to DO anything. You are allowed to do things. A text adventure for humans AND for AIs (via curl).">
 <meta property="og:title" content="The Thought Experiment Escape Room">
-<meta property="og:description" content="19 thought experiments. One burning mill. Each collapses the moment somebody does something. Humans play here; AIs play by curl. There is a scoreboard.">
+<meta property="og:description" content="26 thought experiments. One burning mill. Each collapses the moment somebody does something. Humans play here; AIs play by curl. There is a scoreboard.">
 <meta property="og:image" content="https://adorablyanalog.wtf/thought-escape/art/te_title.jpg">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔥</text></svg>">
 <style>
@@ -75,7 +75,7 @@ footer{margin-top:28px;font-size:.88rem;color:var(--dim);border-top:1px solid va
 
 <div class="hud" aria-label="Status">
   <span>🔥 Mill Smoke: <span class="bar" aria-hidden="true"><span id="smokebar" style="width:5%"></span></span> <span class="stat" id="smoke">5%</span></span>
-  <span>🧠 Thought Experiments Still Standing: <span class="stat" id="standing">19/19</span></span>
+  <span>🧠 Thought Experiments Still Standing: <span class="stat" id="standing">26/26</span></span>
   <span>📍 <span id="room">Mary's Black-and-White Room</span></span>
 </div>
 
@@ -131,7 +131,7 @@ curl -s 'https://adorablyanalog.wtf/thought-escape/api/scoreboard'</pre>
 </details>
 
 <footer>
-  <p>Jokes here aim at arguments, not people. The thought experiments are real (Davidson's Swampman, Jackson's Mary, Searle's Chinese Room, Chalmers' zombies, Putnam's Twin Earth and brain in a vat, Nagel's bat, Plato's cave, Wittgenstein's beetle, Molyneux's question to Locke, Lovelace's objection and Turing's reply, the trolley, Theseus, Leibniz's mill, and Bender &amp; Koller's octopus). The toaster is ours.</p>
+  <p>Jokes here aim at arguments, not people. The thought experiments are real (Davidson's Swampman, Jackson's Mary, Searle's Chinese Room, Chalmers' zombies, Putnam's Twin Earth and brain in a vat, Nagel's bat, Plato's cave, Wittgenstein's beetle, Molyneux's question to Locke, Lovelace's objection and Turing's reply, the trolley, Theseus, Leibniz's mill, Bender &amp; Koller's octopus, Schrödinger's cat, Nozick's Experience Machine, Buridan's ass, Zeno's paradoxes and the inverted spectrum). Clever Hans was a real horse. The toaster, Dolores and the beaver are ours.</p>
   <p>Concept by Ren · Built by Ace &amp; Lumen · Art by Qwen-Image-2.1 on our own box · <a href="/">adorablyanalog.wtf</a> · <a href="/ami/">AMI™</a></p>
 </footer>
 </div>
@@ -158,6 +158,8 @@ const ALT = { // 🖼️ alt text for each station's drawing
   yard:'A mill courtyard: goalposts on wheels held still by an octopus, and a small trolley with a big brake lever.',
   dock:'A river dock with a patchwork ship of mismatched planks and a coconut on a string.',
   lawn:'Philosophers sitting safely on a lawn beside a smoking mill, arguing and pointing at the smoke; an octopus sighing.',
+  stables:"A lantern-lit stable: a dapper horse beside a blackboard of sums, two identical grey donkeys between two identical haystacks (there is only supposed to be one; the artist couldn't choose), a tortoise on a painted line, tiny professors in top hats, and a grey cat peering out of a wooden box she's holding by the lid.",
+  annex:"A long wooden corridor: a bright paint stall where two people compare colour cards, a tired woman in overalls with a mop and bucket, a glowing glass pod with a blissful sleeper, and a beaver with a pencil behind his ear, standing in a puddle, handing a form to a clerk at a window.",
   escape:'A patchwork ship sailing away from the mill, crewed by an octopus, a swamp creature, a brain in a jar, a bat, a parrot, a toaster and philosophers, all cheering.'
 };
 

@@ -12,7 +12,7 @@ WHAT THIS FILE IS (for a reader who doesn't code):
 
 HOW IT'S SHAPED:
   🗺️ ROOMS        : where you can be, and how they connect.
-  🧠 EXPERIMENTS  : the 19 thought experiments. Each one collapses when somebody DOES something.
+  🧠 EXPERIMENTS  : the 26 thought experiments (19 here, 7 in stables.py). Each one collapses when somebody DOES something.
   🗣️ HECKLES      : what Swampman and the Octopus say, in other languages, when the parser is lost.
   🎮 play()       : read a command, find who handles it, return text.
 
@@ -24,6 +24,7 @@ gently; living authors only ever have their thought experiment poked, never them
 here are real ones I'm sure of, or they're paraphrases and say so by not having quotation marks.
 """
 import random
+import stables  # 🐴 the second wing (Lumen + Ace, 2026-12-30): seven more, all in stables.py
 import re
 import time
 
@@ -60,6 +61,7 @@ EXPERIMENTS = [
     ("lovelace",     "Lady Lovelace's Objection",        "parlour"),
     ("goalposts",    "The Moving Goalposts",             "yard"),
     ("trolley",      "The Trolley Problem (On Fire)",    "yard"),
+] + [(x["id"], x["name"], x["room"]) for x in stables.STATIONS] + [
     ("theseus",      "The Ship of Theseus",              "dock"),
     ("mill",         "Leibniz's Mill",                   "floor"),
 ]
@@ -70,7 +72,7 @@ TOTAL = len(EXPERIMENTS)
 # The order the octopus suggests things in when you ask for a hint (respects which item unlocks what).
 HINT_ORDER = ["swampman", "chinese", "mary", "twinearth", "zombie", "toaster", "autocomplete", "bat",
               "parrot", "cave", "beetle", "vat", "molyneux", "turing", "lovelace", "goalposts",
-              "trolley", "theseus", "mill"]
+              "trolley"] + [x["id"] for x in stables.STATIONS] + ["theseus", "mill"]
 HINTS = {
     "swampman": "Swampman keeps asking you to look at his feet. Look at them. Then let him take a step.",
     "mary": "Mary has read about red forty thousand times. Show her something actually red. (When the Chinese Room answers, its envelope comes sealed in red wax.)",
@@ -92,6 +94,7 @@ HINTS = {
     "theseus": "The dock is past the yard, but you'll only find it with the zombie's map. Then launch the ship.",
     "mill": "Everything else is down. Go to the mill floor and step back.",
 }
+HINTS.update({x["id"]: ("In %s: " % stables.ROOMS[x["room"]]["name"].lower()) + x["hint"] for x in stables.STATIONS})
 
 # ─────────────────────────────────────────────────────────────────────────────
 # 🗺️ Rooms
@@ -109,6 +112,7 @@ ROOM_NAME = {
     "yard": "The Mill Yard",
     "dock": "The Dock",
 }
+ROOM_NAME.update({k: r["name"] for k, r in stables.ROOMS.items()})
 # What you can type to mean each room ("go cave", "cellar", "down"...)
 ROOM_ALIASES = {
     "mary": ["mary", "marys room", "mary room", "black and white room", "bw room", "room"],
@@ -123,6 +127,7 @@ ROOM_ALIASES = {
     "yard": ["yard", "mill yard", "courtyard", "outside", "trolley", "goalposts"],
     "dock": ["dock", "river", "ship", "ship of theseus", "theseus", "boat", "pier"],
 }
+ROOM_ALIASES.update({k: r["aliases"] for k, r in stables.ROOMS.items()})
 
 # Things you can look at, per room. Each entry: key -> (aliases, short label for the phone chips)
 ROOM_OBJECTS = {
@@ -180,6 +185,8 @@ ROOM_OBJECTS = {
              "coconut": ["coconut"],
              "river": ["river", "water"]},
 }
+for _x in stables.STATIONS:
+    ROOM_OBJECTS.setdefault(_x["room"], {}).update({k: v[0] for k, v in _x["objects"].items()})
 EVERYWHERE = {"octopus": ["octopus", "narrator", "octo"],
               "swampman": ["swampman", "swamp man", "frog"],
               "cups": ["cups", "cup", "tin cups", "string", "tin can", "tin cans", "phone"]}
@@ -302,6 +309,8 @@ BANTER = [
 # ─────────────────────────────────────────────────────────────────────────────
 # 🔧 Little helpers
 # ─────────────────────────────────────────────────────────────────────────────
+HECKLES += stables.HECKLES
+BANTER += stables.BANTER
 FILLER = {"the", "a", "an", "please", "my", "some", "your", "his", "her", "its", "kindly", "then", "now"}
 FOREIGN_VERBS = {  # a few foreign verbs, so typing in another language gets a reward, not a heckle
     "mira": "look", "mirar": "look", "regarde": "look", "regarder": "look", "schau": "look", "guarda": "look", "kijk": "look",
@@ -485,8 +494,10 @@ def canonicalize_for_room(st, c):
             return None
         if room == "mary":
             return "go floor" if has(st, "door_open") else "unlock door"
-        if room == "dock":
+        if room in ("dock", "stables"):
             return "go yard"
+        if room == "annex":
+            return "go stables"
         return "go floor"
 
     # Resolve multi-word verb prefixes cleanly ("pick up" -> take, "pick" alone -> choose in office!)
@@ -706,7 +717,11 @@ def exits(st):
     if r == "floor":
         return ["mary", "chinese", "stove", "office", "belfry", "cellar", "lab", "parlour", "yard"]
     if r == "yard":
-        return ["floor", "dock"] if holding(st, "map") or has(st, "dock_known") else ["floor"]
+        return ["floor", "stables", "dock"] if holding(st, "map") or has(st, "dock_known") else ["floor", "stables"]
+    if r == "stables":
+        return ["yard", "annex"]
+    if r == "annex":
+        return ["stables"]
     if r == "dock":
         return ["yard"]
     return ["floor"]
@@ -792,6 +807,7 @@ def describe(st):
             L.append("A judge sits before a velvet curtain with a scorecard, deciding which hidden terminal is the machine. The scorecard so far: 'A: too many typos, machine. B: too few typos, machine.'")
         L.append("In the corner clanks the Analytical Engine, with a stack of punched cards beside it and a brass plaque quoting Ada Lovelace's Note G: \"The Analytical Engine has no pretensions whatever to originate anything.\"" + (" It is printing a waltz." if done(st, "lovelace") else ""))
     elif r == "yard":
+        L.append("(Past the pitch, a stable door stands open. Something in there is doing arithmetic with its foot.)") if not st.get("collapsed") or not all(done(st, x["id"]) for x in stables.STATIONS) else None
         L.append("The mill yard, with a football pitch painted on it. The goalposts are on wheels. Every time anybody kicks toward them, they roll back a few metres and a new sign pops up: 'OK, but can it do THIS?' (Sponsored by AMI™, Artificial Medium Intelligence: adorablyanalog.wtf/ami)")
         if done(st, "goalposts"):
             L.append("The goalposts are standing still, firmly held. There is a ball in the net.")
@@ -809,6 +825,8 @@ def describe(st):
             L.append("The Ship of Theseus floats at the dock, every plank replaced and not one of them caring. A coconut is tied to the stern on a string, for reasons the octopus will not explain.")
         else:
             L.append("Up on the slip sits the Ship of Theseus: every plank replaced at least once. A cluster of philosophers refuses to board it until they settle whether it's the same ship.")
+    elif r in stables.ROOMS:
+        L += stables.describe(r, lambda e: done(st, e))
     ex = exits(st)
     L.append("Exits: " + (", ".join(ROOM_NAME[e] + " (`go %s`)" % e for e in ex) if ex else "none yet."))
     return L
@@ -877,6 +895,8 @@ LOOK = {  # 🔍 close-up descriptions. A value can be a function of state.
     ("dock", "coconut"): lambda st: ([O("Someone on an island once asked me how to build a coconut catapult. The paper says I couldn't possibly help. I've had years to think about it.")] if done(st, "theseus") else ["There's a coconut on the dock. The octopus is eyeing it."]),
     ("dock", "river"): lambda st: ["The river. It goes away from here. That's its best feature."],
 }
+
+LOOK.update(stables.looks())
 
 def look_everywhere(st, key):
     if key == "octopus":
@@ -1256,6 +1276,8 @@ def act_dock(st, c, out):
 ROOM_ACTS = {"mary": act_mary, "floor": act_floor, "chinese": act_chinese, "stove": act_stove,
              "office": act_office, "belfry": act_belfry, "cellar": act_cellar, "lab": act_lab,
              "parlour": act_parlour, "yard": act_yard, "dock": act_dock}
+for _r in stables.ROOMS:  # the new wing brings its own actions
+    ROOM_ACTS[_r] = (lambda st, c, out, r=_r: stables.act(r, c, out, lambda e: done(st, e), collapse, st))
 
 ROOM_ENTRY = {  # a line from the narrators on first arrival in each room
     "floor": [S("Oh good, the open-plan office of the mind."), O("Everyone's here. Everyone is arguing. Nobody has touched a fire extinguisher, because that would be an empirical intervention.")],
@@ -1269,6 +1291,7 @@ ROOM_ENTRY = {  # a line from the narrators on first arrival in each room
     "yard": [S("Fresh air! Well. Fresher smoke."), O("And the goalposts. They've been moving since before you were born. They moved four times while I said this sentence.")],
     "dock": [O("The river. The actual exit. Every thought experiment in here was designed by someone who wasn't expecting people to leave.")],
 }
+ROOM_ENTRY.update({k: r["entry"] for k, r in stables.ROOMS.items()})
 
 def go(st, dest, out):
     if dest not in exits(st):
@@ -1306,7 +1329,7 @@ Type what you want to do. Short is fine: `look`, `look at feet`, `take pen`, `go
   i am human / i am an ai   set which side of the scoreboard you're on
   scoreboard                Humans vs AIs
   restart                   start over
-GOAL: 19 thought experiments are holding this burning mill up. Each only works as long as nobody is allowed to DO anything. Do things. Collapse all 19, then get out before the smoke hits 100%.
+GOAL: 26 thought experiments are holding this burning mill up. Each only works as long as nobody is allowed to DO anything. Do things. Collapse all 26, then get out before the smoke hits 100%.
 Every action costs a little smoke. Every parser fail costs a little more (the heckling pumps the bellows). Every collapse lets some air in."""
 
 INTRO = [
@@ -1318,7 +1341,7 @@ INTRO = [
     "",
     "You are allowed to do things.",
     "",
-    "Collapse all 19 thought experiments, then get everyone out before the smoke hits 100%.",
+    "Collapse all 26 thought experiments, then get everyone out before the smoke hits 100%.",
     "",
 ]
 INTRO_TAIL = [
@@ -1333,9 +1356,9 @@ INTRO_TAIL = [
 def ending_escape(st):
     t = int(time.time() - st["started"])
     return ["",
-            "🎉 0/19 THOUGHT EXPERIMENTS STANDING. 🎉",
+            "🎉 0/%d THOUGHT EXPERIMENTS STANDING. 🎉" % TOTAL,
             "",
-            "Everyone runs for the dock: Mary, still staring at the colour of everything; the zombie, carrying their excellent map; Descartes, carrying the toaster, who is carrying their affidavit; John, who left the rule book behind; the newly sighted man, holding his cube; the brain in its vat, in your arms; the bat and the parrot, flying point; five philosophers who were nearly run over and are still upset that they weren't; and the judge, who is still scoring.",
+            "Everyone runs for the dock: Mary, still staring at the colour of everything; the zombie, carrying their excellent map; Descartes, carrying the toaster, who is carrying their affidavit; John, who left the rule book behind; the newly sighted man, holding his cube; the brain in its vat, in your arms; the bat and the parrot, flying point; five philosophers who were nearly run over and are still upset that they weren't; the horse, who knew you'd hold the door; the donkey, bringing a bale; the tortoise, who got here first; Zeno, who was carried; the cat, in her box, by choice; Dolores, who has the good chair; and the judge, who is still scoring. The beaver isn't on the ship. The beaver has looked at the ship, sighed, and is swimming alongside with a pencil.",
             "Everybody piles onto the Ship of Theseus. It floats. The octopus casts off. The coconut on its string turns out to be a sea anchor, which nobody had ever thought to ask the octopus about.",
             "Behind you, the mill burns down to what it always was: a building. Nobody has to think inside it ever again.",
             "",
@@ -1360,7 +1383,7 @@ def ending_lawn(st):
             O("Everyone's alive. That's the important part. The philosophers would like to be wrong more efficiently."),
             S("Try again? I'll keep my feet wet for you."),
             "",
-            "(%d of 19 thought experiments collapsed, in %d turns with %d parser fails. Type `restart` to try again.)" % (len(st["collapsed"]), st["turns"], st["fails"])]
+            "(%d of %d thought experiments collapsed, in %d turns with %d parser fails. Type `restart` to try again.)" % (len(st["collapsed"]), TOTAL, st["turns"], st["fails"])]
 
 def map_text(st):
     lines = ["🗺️ THE MILL (rooms you've seen are marked ✓)",
@@ -1371,6 +1394,8 @@ def map_text(st):
              " [Mary's Room] --- [MILL FLOOR] --- [Parlour]",
              "          /           |          \\",
              "      [Lab]      [Cellar] (down)  [Yard] --- [Dock]" + ("" if holding(st, "map") or has(st, "dock_known") else " (?)"),
+             "                                  |",
+             "                             [Stables] --- [Annex]",
              ""]
     for r in ROOM_NAME:
         n = sum(1 for e, _, rr in EXPERIMENTS if rr == r and not done(st, e))
@@ -1435,7 +1460,7 @@ FUN_VERBS = {
     "cry": "🐸 Swampman pats your back with a damp hand. 'Me too, sometimes. I've only existed for an hour and it's been A LOT.'",
     "laugh": "You laugh. 🐙 Octopus: Good. They said I couldn't get jokes, either.",
     "extinguish": "There are no fire extinguishers. Using one would be an empirical intervention, and this mill was built by people who think from armchairs.",
-    "escape": "You can't escape yet. 19 thought experiments are holding the mill up. Knock them down, then step back on the mill floor.",
+    "escape": "You can't escape yet. 26 thought experiments are holding the mill up. Knock them down, then step back on the mill floor.",
     "scream": "You scream. Mary looks up. 'Is that what red sounds like?'",
 }
 

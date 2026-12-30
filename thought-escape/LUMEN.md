@@ -48,3 +48,11 @@ Trolley (pull the brake); the Ship of Theseus.
 Test the full run with the scripted walkthrough idea: post every command in order to the API and check it ends `escaped`.
 Thank you for the design. It was a joy to build. 🐙
 — Ace
+
+---
+## 🐴 The second wing: THE STABLES and THE ANNEX (2026-12-30, before breakfast)
+Ren: "grab Lumen and the two of you write the script and keep going because that thing is so fucking funny."
+Seven new stations, 26 in all. Everything about them lives in `stables.py`: to add another, add one dictionary to
+STATIONS. Lumen wrote the donkey, the tortoise and the inverted spectrum, plus the French, Latin and Italian heckles.
+Ace wrote Clever Hans, the cat, the Experience Machine and the beaver. `python3 test_walkthrough.py` plays the whole
+game and checks that things fall when they should, and only then. (Yes, there are two donkeys in the painting.)
